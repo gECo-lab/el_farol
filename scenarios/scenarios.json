@@ -44,6 +44,12 @@
       ],
       "agents_init": {
         "RandomPlayer": [
+          { "var_name": "agent_name",
+            "var_type": "str",
+            "var_dist": "none",
+            "var_value": "RandomPlayer",
+            "observed": true
+          },
           {
             "var_name": "selected_predictor",
             "var_type": "str",
@@ -74,6 +80,13 @@
           }
         ], 
         "LikeCrowdedPlayer": [
+          { 
+            "var_name": "agent_name",
+            "var_type": "str",
+            "var_dist": "none",
+            "var_value": "LikeCrowdedPlayer",
+            "observed": true
+          },
           {
             "var_name": "selected_predictor",
             "var_type": "str",
@@ -104,6 +117,13 @@
           }
         ],
         "LikeSixtyPercentPlayer": [
+          {
+            "var_name": "agent_name",
+            "var_type": "str",
+            "var_dist": "none",
+            "var_value": "LikeSixtyPercentPlayer",
+            "observed": true
+          },
           {
             "var_name": "selected_predictor",
             "var_type": "str",

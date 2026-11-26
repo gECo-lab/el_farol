@@ -71,68 +71,13 @@ class Player(DiscreteEventAgent):
 
 
 
-
-
-
-
-    # ##### ISSO DEVE SER EXCLUIDO DEPOIS ######
-  
-    # # SISTEMA DE PAYOFF
-
-    # def game_payoff(self, attendance):
-
-    #     comfort_limit = self.space.comfort_limit
-
-
-    #     # foi ao bar
-    #     if self.my_play == "GOING":
-
-    #         # experiência boa
-    #         if attendance <= comfort_limit:
-
-    #             self.payoff += 1
-
-    #         # experiência ruim
-    #         else:
-
-    #             self.payoff -= 1
-
-
-    #     # ficou em casa
-    #     else:
-
-    #         # evitou lotação
-    #         if attendance > comfort_limit:
-
-    #             self.payoff += 1
-
-    #         # perdeu uma boa noite
-    #         else:
-
-    #             self.payoff -= 1
-
-
-    
-    # # MEMORY UPDATE
-  
-
-    # def get_frequency(self, frequency):
-
-    #     self.memory.append(frequency)
-
-    #     # mantém memória limitada
-    #     if len(self.memory) > self.memory_recall:
-
-    #         self.memory.pop(0)
-
-
-
-
 class RandomPlayer(Player):
     """ A player that makes random decisions """
     def __init__(self, simulation, scenario, agent_number, agent_def):
         super().__init__(simulation, scenario,  agent_number, agent_def)
         self.active_scenario = scenario
+        self.agent_name = "RandomPlayer"
+
         self.strategy = RandomPlay(self, self.memory_recall)
         self.selected_predictor = "random"
         self.predictor_fitness = 1
@@ -156,52 +101,40 @@ class LikeCrowdedPlayer(Player):
     """ A player that likes crowded bars """
     def __init__(self, simulation, scenario,  agent_number, agent_def):
         super().__init__(simulation, scenario,  agent_number, agent_def)
+        self.agent_name = "LikeCrowdedPlayer"
         self.strategy = LikeCrowded(self, self.memory_recall)
 
-#     def select_game(self):
-#         """ The agent select a play from a strategy """
-#         selected_predictor = self.strategy.selected_predictor()
-# #        print("my step: ", self.my_step, 
-# #             "selected predictor: ", selected_predictor[1])
-#         self.selected_predictor = selected_predictor[0]
-#         self.predictor_fitness = selected_predictor[1]#[self.my_step]
-#         self.predictor_prediction = selected_predictor[2][self.my_step]
-#         self.my_play = self.strategy.select_game()
+    def select_game(self):
+        """ The agent select a play from a strategy """
+        selected_predictor = self.strategy.selected_predictor()
+        self.selected_predictor = selected_predictor[0]
+        self.predictor_fitness = selected_predictor[1][0]
+        self.predictor_prediction = selected_predictor[2][self.my_step]
+        self.my_play = self.strategy.select_game()
 
 
 class LikeSixtyPercentPlayer(Player):
     """ A player that hopes the bar is not crowded """
     def __init__(self, simulation, scenario,  agent_number, agent_def):
         super().__init__(simulation, scenario,  agent_number, agent_def)
+        self.agent_name = "LikeSixtyPercentPlayer"
         self.strategy = LikeSixtyPercent(self, self.memory_recall)
 
-
-
-
-# class RandomPlayer(Player):
-#     """ Agente aleatório """
-
-#     def step(self):
-
-#         prediction = random.randint(40, 70)
-
-#         self.last_prediction = prediction
-
-
-#         if prediction <= self.space.comfort_limit:
-
-#             self.my_play = "GOING"
-
-#         else:
-
-#             self.my_play = "NOT GOING"
-
-
+    def select_game(self):
+        """ The agent select a play from a strategy """
+        selected_predictor = self.strategy.selected_predictor()
+        self.selected_predictor = selected_predictor[0]
+        self.predictor_fitness = selected_predictor[1][0]
+        self.predictor_prediction = selected_predictor[2][self.my_step]
+        self.my_play = self.strategy.select_game()
 
 
 
 class MeanPlayer(Player):
     """ Agente baseado em média """
+    def __init__(self, simulation, scenario,  agent_number, agent_def):
+        super().__init__(simulation, scenario,  agent_number, agent_def)
+        self.agent_name = "MeanPlayer"  
 
     def step(self):
 
