@@ -48,7 +48,7 @@ class PredictionModel:
                 name=name,
                 function=function,
                 fitness=[random.random()],
-                prediction=[random.randrange(0, self.no_of_agents)]
+                prediction=[random.randint(0, self.agent.space.bar_capacity)]
             )
             for name, function in predictor_functions.items()
         }
@@ -94,27 +94,32 @@ class PredictionModel:
         """ Updates the fitness of one predictor """
         predictor = self.predictors[predictor_name]
 
-        if len(going) < self.recall:
-            fitness = self.fitness_function.fitness(going, predictor.prediction)
-        else:
-            fitness = self.fitness_function.fitness(going[0:self.recall],
-                                                    predictor.prediction[0:self.recall]
-                                                    )
+        # going[k] e prediction[k] (k >= 1) referem-se ao mesmo step:
+        # prediction[k] foi feita antes de se conhecer going[k].
+        # O índice 0 de ambas as listas é apenas um valor inicial e é ignorado.
+        # Usa as últimas `recall` semanas (janela móvel).
+        last = min(len(going), len(predictor.prediction))
+        first = max(1, last - self.recall)
+        if last <= first:
+            return predictor.fitness[-1]
 
-        return fitness
+        return self.fitness_function.fitness(going[first:last],
+                                             predictor.prediction[first:last])
 
-    def get_best_prediction(self):
-        """ Get the prediction from the fittest predictor """
-        fittest_predictor = max(self.predictors.values(),
-                                key=lambda predictor: predictor.fitness)
-        return fittest_predictor.prediction[self.step()]
+    def fittest_predictor(self, predictors=None):
+        """ Returns the predictor with the highest current fitness """
+        names = predictors if predictors is not None else self.predictors.keys()
+        return max((self.predictors[name] for name in names),
+                   key=lambda predictor: predictor.fitness[-1])
 
-    def get_best_predictor(self, predictors):
-        """ Get the prediction from the fittest predictor """
-        max_fitness = max(predictor.fitness for predictor in self.predictors.values())
-        fittest_predictor = max(self.predictors.values(),
-                                key=lambda predictor: predictor.fitness)
-        return [fittest_predictor.name, max_fitness, fittest_predictor.prediction]
+    def get_best_prediction(self, predictors=None):
+        """ Get the latest prediction from the fittest predictor """
+        return self.fittest_predictor(predictors).prediction[-1]
+
+    def get_best_predictor(self, predictors=None):
+        """ Get the fittest predictor: [name, fitness history, prediction history] """
+        fittest = self.fittest_predictor(predictors)
+        return [fittest.name, fittest.fitness, fittest.prediction]
 
     def get_fitness(self, predictor_name):
         """ Get the fitness of one predictor """
@@ -193,9 +198,7 @@ class FitnessFunction:
             difference.append(psi - ai)
 
         sum_diff = sum([abs(diff) for diff in difference])
-        if sum_diff != 0:
-            fitness = 1 / sum_diff
-        else:
-            fitness = 0
+        # quanto menor o erro, maior o fitness; erro zero => fitness máximo (1)
+        fitness = 1 / (1 + sum_diff)
 
         return fitness

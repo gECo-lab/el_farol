@@ -1,8 +1,11 @@
 from EcoSimpy import DiscreteEventAgent
-from .el_farol_bar_action_set import Strategy, RandomPlay, LikeCrowded, LikeSixtyPercent
+from .el_farol_bar_action_set import Strategy, RandomPlay, LikeCrowded, LikeSixtyPercent, MeanStrategy
 import random
 
 class Player(DiscreteEventAgent):
+
+    # classe da estratégia usada pelo jogador (especializada pelas subclasses)
+    strategy_class = Strategy
 
     def __init__(self, 
                  simulation, 
@@ -16,44 +19,59 @@ class Player(DiscreteEventAgent):
                          agent_number,
                          agent_def
                         )
-        self.payoff = 0
-        self.my_play = ""
-        self.other_play = ""
-        self.memory = [0]
-        self.memory_recall = 10
-        self.strategy = Strategy(self, self.memory_recall)
-        self.selected_predictor = ""
-        self.predictor_fitness = 0.0
-        self.predictor_prediction = 0
         self.space = self.spaces["EFBGame"]
-
-
-        ############## DEIXAR POR ENQUANTO ######
-        # decisão atual
-        self.my_play = "NOT GOING"
-
-        # memória das frequências passadas
-        self.memory = [random.randint(40, 70)]
-
+        
         # quantidade máxima de memória
         self.memory_recall = 10
 
-        # última previsão realizada
-        #self.last_prediction = 50
-        self.memory = [random.randint(40, 70)]
+        # indica se o agente já jogou algum step (para saber quando começa um novo run)
+        self.has_played = False
+        self.reset_state()
+
+
+    def reset_state(self):
+        """ Estado inicial do jogador: chamado na criação e no início de cada run
+            (quando reset_each_run é true no scenarios.json) """
+        self.payoff = 0
+        self.other_play = ""
+
+        # decisão atual
+        self.my_play = "NOT GOING"
+
+        # memória das frequências passadas: valor inicial entre 0 e a capacidade do bar
+        self.memory = [random.randint(0, self.space.bar_capacity)]
+
+        # estratégia nova => preditores com histórico de previsões e fitness zerado
+        self.strategy = self.strategy_class(self, self.memory_recall)
+        self.selected_predictor = ""
+        self.predictor_fitness = 0.0
+        self.predictor_prediction = 0
+
+    def dev_step(self, this_step):
+        """ No step 0 de um novo run, reinicia o estado do jogador """
+        if this_step == 0 and self.has_played and self.active_scenario.reset_each_run:
+            self.reset_state()
+        self.has_played = True
+        super().dev_step(this_step)
 
     def step(self):
         """ agent step """
         self.select_game()
 
     def select_game(self):
-        """ The agent select a play from a strategy """
+        """ The agent select a play from a strategy
+
+        1. avalia o resultado do step anterior (payoff) e atualiza o fitness
+           dos preditores com a frequência observada;
+        2. faz as novas previsões e escolhe a jogada;
+        3. registra o preditor usado, seu fitness atual e sua previsão.
+        """
         self.game_payoff()
-        selected_predictor = self.strategy.selected_predictor()
-        self.selected_predictor = selected_predictor[0]
-        self.predictor_fitness = selected_predictor[1][-1]
-        self.predictor_prediction = selected_predictor[2][-1]
         self.my_play = self.strategy.select_game()
+        name, fitness, prediction = self.strategy.selected_predictor()
+        self.selected_predictor = name
+        self.predictor_fitness = fitness[-1]
+        self.predictor_prediction = prediction[-1]
 
     def play(self):
         """ The agent plays a strategy - method my_play """
@@ -73,16 +91,18 @@ class Player(DiscreteEventAgent):
 
 class RandomPlayer(Player):
     """ A player that makes random decisions """
+    strategy_class = RandomPlay
+
     def __init__(self, simulation, scenario, agent_number, agent_def):
         super().__init__(simulation, scenario,  agent_number, agent_def)
-        self.active_scenario = scenario
-        self.agent_name = "RandomPlayer"
+        self.strategy_name = "RandomPlayer"
 
-        self.strategy = RandomPlay(self, self.memory_recall)
+    def reset_state(self):
+        super().reset_state()
         self.selected_predictor = "random"
         self.predictor_fitness = 1
-        self.bar_capacity = self.active_scenario.bar_capacity
-        self.comfort_limit = self.active_scenario.comfort_limit
+        self.bar_capacity = self.space.bar_capacity
+        self.comfort_limit = self.space.comfort_limit
 
     def select_game(self):
         """Random selection of the game"""
@@ -99,57 +119,30 @@ class RandomPlayer(Player):
 
 class LikeCrowdedPlayer(Player):
     """ A player that likes crowded bars """
+    strategy_class = LikeCrowded
+
     def __init__(self, simulation, scenario,  agent_number, agent_def):
         super().__init__(simulation, scenario,  agent_number, agent_def)
-        self.agent_name = "LikeCrowdedPlayer"
-        self.strategy = LikeCrowded(self, self.memory_recall)
-
-    def select_game(self):
-        """ The agent select a play from a strategy """
-        selected_predictor = self.strategy.selected_predictor()
-        self.selected_predictor = selected_predictor[0]
-        self.predictor_fitness = selected_predictor[1][0]
-        self.predictor_prediction = selected_predictor[2][self.my_step]
-        self.my_play = self.strategy.select_game()
+        self.strategy_name = "LikeCrowded"
 
 
 class LikeSixtyPercentPlayer(Player):
     """ A player that hopes the bar is not crowded """
+    strategy_class = LikeSixtyPercent
+
     def __init__(self, simulation, scenario,  agent_number, agent_def):
         super().__init__(simulation, scenario,  agent_number, agent_def)
-        self.agent_name = "LikeSixtyPercentPlayer"
-        self.strategy = LikeSixtyPercent(self, self.memory_recall)
-
-    def select_game(self):
-        """ The agent select a play from a strategy """
-        selected_predictor = self.strategy.selected_predictor()
-        self.selected_predictor = selected_predictor[0]
-        self.predictor_fitness = selected_predictor[1][0]
-        self.predictor_prediction = selected_predictor[2][self.my_step]
-        self.my_play = self.strategy.select_game()
+        self.strategy_name = "LikeSixtyPercent"
 
 
 
 class MeanPlayer(Player):
-    """ Agente baseado em média """
+    """ Agente baseado em média: prevê a frequência pela média da memória """
+    strategy_class = MeanStrategy
+
     def __init__(self, simulation, scenario,  agent_number, agent_def):
         super().__init__(simulation, scenario,  agent_number, agent_def)
-        self.agent_name = "MeanPlayer"  
-
-    def step(self):
-
-        prediction = sum(self.memory) / len(self.memory)
-
-        self.last_prediction = prediction
-
-
-        if prediction <= self.space.comfort_limit:
-
-            self.my_play = "GOING"
-
-        else:
-
-            self.my_play = "NOT GOING"
+        self.strategy_name = "Mean"
 
 
 
@@ -231,14 +224,18 @@ class ContrarianPlayer(Player):
 class GrudgerPlayer(Player):
     """ Agente intolerante à superlotação """
 
-    def __init__(self, simulation, model, agent_number, agent_def):
+    def __init__(self, simulation, scenario, agent_number, agent_def):
 
         super().__init__(
             simulation,
-            model,
+            scenario,
             agent_number,
             agent_def
         )
+
+    def reset_state(self):
+
+        super().reset_state()
 
         # rodadas lotadas consecutivas
         self.overcrowded_count = 0
@@ -305,14 +302,18 @@ class GrudgerPlayer(Player):
 class FOMOPlayer(Player):
     """ Fear Of Missing Out """
 
-    def __init__(self, simulation, model, agent_number, agent_def):
+    def __init__(self, simulation, scenario, agent_number, agent_def):
 
         super().__init__(
             simulation,
-            model,
+            scenario,
             agent_number,
             agent_def
         )
+
+    def reset_state(self):
+
+        super().reset_state()
 
         self.fomo_trigger = False
 
@@ -368,14 +369,18 @@ class FOMOPlayer(Player):
 class ReactivePlayer(Player):
     """ Win-Stay Lose-Shift """
 
-    def __init__(self, simulation, model, agent_number, agent_def):
+    def __init__(self, simulation, scenario, agent_number, agent_def):
 
         super().__init__(
             simulation,
-            model,
+            scenario    ,
             agent_number,
             agent_def
         )
+
+    def reset_state(self):
+
+        super().reset_state()
 
         # ação inicial aleatória
         self.last_action = random.choice([

@@ -10,20 +10,25 @@ class EFBGame(Space):
 
     STRATEGY = ['GOING', 'NOT GOING']
 
-    def __init__(self, model, 
-                 name, 
-                 variables
-                 ):
-        """ Intialize The el Farol Game """
-        super().__init__(model, 
-                         name, 
-                         variables)
+    def __init__(self, simulation, name):
+        """ Intialize The el Farol Game
+
+        The space variables (payoffs, comfort_limit, bar_capacity)
+        are created from spaces_init in scenarios.json.
+        """
+        super().__init__(simulation, name)
 
         self.number_of_agents = 0
         self.frequency = [random.randint(0, 100)]
 
+    def reset_state(self):
+        """ Histórico de frequências volta ao inicial (início de um run) """
+        self.frequency = [random.randint(0, self.bar_capacity)]
+
     def update(self):
         """ Implemented by subclass - Testing update """
+        if self.my_step == 0:
+            self.reset_state()
         self.play()
 
     def play(self):
@@ -54,7 +59,7 @@ class EFBGame(Space):
     def notify_frequency(self):
         """ The space notify the agents about the frequency """
         for agent in self.model.agents.values():
-            agent.get_frequency(self.frequency[agent.my_step])
+            agent.get_frequency(self.frequency[-1])  # frequência do step atual
 
     def show_frequency(self):
         """Show the frequency in the el farol bar"""
