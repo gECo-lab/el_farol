@@ -205,3 +205,7 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Resultados de simulação e gráficos gerados
+*.parquet
+*.png

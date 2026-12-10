@@ -1,6 +1,6 @@
 {
     "Description": "Configuration file for EcoSimpy simulation",
-    "License": "GPL-3.0",
+    "License": "AGPL-3.0",
     "paths": {
         "app": "/home/rivero/Dropbox/Workspace_Current/Projects/Apps/EcoSim/EcoSimpy_dev/examples/el_farol",
         "runs": "/home/rivero/Dropbox/Workspace_Current/Projects/Apps/EcoSim/EcoSimpy_dev/examples/el_farol/runs/",
