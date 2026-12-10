@@ -1,0 +1,90 @@
+{
+  "simulation_name": "elFarolClassic",
+  "model_name": "elFarolClassic",
+  "simulation_parameters": {},
+  "schedule": {
+    "MyMxSchd": {
+      "schedule_type": "MixedSchedule"
+    }
+  },
+  "spaces": {
+    "EFBGame": {
+      "space_type": "EFBGame",
+      "has_observer": true
+    }
+  },
+  "agents": {
+    "rnd": {
+      "agent_type": "RandomPlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    },
+    "lcp": {
+      "agent_type": "LikeCrowdedPlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    },
+    "lsp": {
+      "agent_type": "LikeSixtyPercentPlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    },
+    "mnd": {
+      "agent_type": "MeanPlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    },
+    "trd": {
+      "agent_type": "TrendPlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    },
+    "ctr": {
+      "agent_type": "ContrarianPlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    },
+    "grd": {
+      "agent_type": "GrudgerPlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    },
+    "fomo": {
+      "agent_type": "FOMOPlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    },
+    "rct": {
+      "agent_type": "ReactivePlayer",
+      "agent_spaces": {
+        "EFBGame": true
+      },
+      "no_of_agents": 30,
+      "has_observer": true
+    }
+  }
+}

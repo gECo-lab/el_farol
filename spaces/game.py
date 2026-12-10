@@ -34,6 +34,8 @@ class EFBGame(Space):
     def play(self):
         """ here the players play the game """
         self.collect_strategies()
+        self.calculate_bar_occupancy()
+        self.calculate_bar_utilization()
         self.notify_frequency()
         # self.show_frequency()
 
@@ -68,3 +70,11 @@ class EFBGame(Space):
               self.perc_frequency[self.step()] * 100,
               ' percent of the population'
               )
+
+    def calculate_bar_occupancy(self):
+        """ Space calculates the current bar occupancy """
+        self.bar_occupancy = self.frequency[-1]  # frequência do step atual
+
+    def calculate_bar_utilization(self):
+        """ Space calculates the current bar utilization """
+        self.bar_utilization = self.bar_occupancy / self.bar_capacity if self.bar_capacity > 0 else 0   
