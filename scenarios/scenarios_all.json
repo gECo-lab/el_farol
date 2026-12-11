@@ -3,7 +3,7 @@
     "Scenario1": {
       "scenario_type": "Scenario",
       "scenario_parameters": {
-        "no_of_runs": 5,
+        "no_of_runs": 30,
         "reset_each_run": true,
         "step_unit": "step",
         "step_interval": 1,
