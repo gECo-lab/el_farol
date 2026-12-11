@@ -24,14 +24,22 @@ class Player(DiscreteEventAgent):
         # quantidade máxima de memória
         self.memory_recall = 10
 
-        # indica se o agente já jogou algum step (para saber quando começa um novo run)
-        self.has_played = False
         self.reset_state()
 
 
+    def set_active_scenario(self, a_scenario):
+        """ O EcoSimpy chama este método no início de cada cenário e, quando
+            reset_each_run é true no scenarios.json, no início de cada run
+            (depois de iniciar a semente do run). O estado é reiniciado aqui,
+            antes do primeiro step: assim um run sorteia os mesmos números
+            qualquer que seja o run anterior, e dá o mesmo resultado em série
+            ou em paralelo (Simulation.execute_simulation(parallel_runs=N)). """
+        super().set_active_scenario(a_scenario)
+        self.reset_state()
+
     def reset_state(self):
-        """ Estado inicial do jogador: chamado na criação e no início de cada run
-            (quando reset_each_run é true no scenarios.json) """
+        """ Estado inicial do jogador: chamado na criação e no início de cada
+            cenário e de cada run (veja set_active_scenario) """
         self.payoff = 0
         self.other_play = ""
 
@@ -46,13 +54,6 @@ class Player(DiscreteEventAgent):
         self.selected_predictor = ""
         self.predictor_fitness = 0.0
         self.predictor_prediction = 0
-
-    def dev_step(self, this_step):
-        """ No step 0 de um novo run, reinicia o estado do jogador """
-        if this_step == 0 and self.has_played and self.active_scenario.reset_each_run:
-            self.reset_state()
-        self.has_played = True
-        super().dev_step(this_step)
 
     def step(self):
         """ agent step """
