@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """ Basic Strategy Class implementation """
 
-import random
 import numpy as np
 from .el_farol_bar_prediction_model import PredictionModel, Predictor
 
@@ -33,7 +32,7 @@ class Strategy:
         """ Set the predictors for this strategy """
         no_of_predictors = len(self.prediction_model.predictors)
         half_of_predictors = np.int(round(no_of_predictors / 2))
-        predictors_to_select = random.sample(range(0, no_of_predictors), half_of_predictors)
+        predictors_to_select = self.agent.random.sample(range(0, no_of_predictors), half_of_predictors)
         predictors_names = list(self.prediction_model.predictors.keys())
         self.predictors = []
         for predictor_number in predictors_to_select:
@@ -94,7 +93,7 @@ class RandomPlay(Strategy):
 
     def select_strategy(self):
         """ Random Strategy """
-        return random.choice(self.STRATEGY)
+        return self.agent.random.choice(self.STRATEGY)
 class LikeCrowded(Strategy):
     """  Strategy Like Crownded """
     def __init__(self, agent, recall):
@@ -168,7 +167,7 @@ class MeanStrategy(Strategy):
         self.strategy_name = "mean"
         self.strategy = self.STRATEGY[0]
         self.target_no = self.agent.space.comfort_limit
-        self.memory = [random.randint(0, self.agent.space.bar_capacity)]
+        self.memory = [self.agent.random.randint(0, self.agent.space.bar_capacity)]
 
 
     def set_all_predictors(self):
@@ -176,8 +175,8 @@ class MeanStrategy(Strategy):
         self.prediction_model.predictors[self.PREDICTOR_NAME] = Predictor(
             name=self.PREDICTOR_NAME,
             function=self.mean_of_memory,
-            fitness=[random.random()],
-            prediction=[random.randint(0, self.agent.space.bar_capacity)]
+            fitness=[self.agent.random.random()],
+            prediction=[self.agent.random.randint(0, self.agent.space.bar_capacity)]
         )
         self.predictors = [self.PREDICTOR_NAME]
 
@@ -232,8 +231,8 @@ class TrendStrategy(Strategy):
         self.prediction_model.predictors[self.PREDICTOR_NAME] = Predictor(
             name=self.PREDICTOR_NAME,
             function=self.trend_prediction,
-            fitness=[random.random()],
-            prediction=[random.randint(0, self.agent.space.bar_capacity)]
+            fitness=[self.agent.random.random()],
+            prediction=[self.agent.random.randint(0, self.agent.space.bar_capacity)]
         )
         self.predictors = [self.PREDICTOR_NAME]
 
@@ -297,8 +296,8 @@ class ContrarianStrategy(Strategy):
         self.prediction_model.predictors[self.PREDICTOR_NAME] = Predictor(
             name=self.PREDICTOR_NAME,
             function=self.contrarian_prediction,
-            fitness=[random.random()],
-            prediction=[random.randint(0, self.agent.space.bar_capacity)]
+            fitness=[self.agent.random.random()],
+            prediction=[self.agent.random.randint(0, self.agent.space.bar_capacity)]
         )
         self.predictors = [self.PREDICTOR_NAME]
 
@@ -360,8 +359,8 @@ class GrudgerStrategy(Strategy):
         self.prediction_model.predictors[self.PREDICTOR_NAME] = Predictor(
             name=self.PREDICTOR_NAME,
             function=self.mean_of_memory,
-            fitness=[random.random()],
-            prediction=[random.randint(0, self.agent.space.bar_capacity)]
+            fitness=[self.agent.random.random()],
+            prediction=[self.agent.random.randint(0, self.agent.space.bar_capacity)]
         )
         self.predictors = [self.PREDICTOR_NAME]
 
@@ -433,8 +432,8 @@ class FOMOStrategy(Strategy):
         self.prediction_model.predictors[self.PREDICTOR_NAME] = Predictor(
             name=self.PREDICTOR_NAME,
             function=self.mean_of_memory,
-            fitness=[random.random()],
-            prediction=[random.randint(0, self.agent.space.bar_capacity)]
+            fitness=[self.agent.random.random()],
+            prediction=[self.agent.random.randint(0, self.agent.space.bar_capacity)]
         )
         self.predictors = [self.PREDICTOR_NAME]
 
@@ -490,7 +489,7 @@ class ReactiveStrategy(Strategy):
         self.strategy_name = "reactive"
         self.target_no = self.agent.space.comfort_limit
         # ação inicial aleatória; assume sucesso inicial
-        self.last_action = random.choice(self.STRATEGY)
+        self.last_action = self.agent.random.choice(self.STRATEGY)
         self.last_result = 1
         # só aprende com jogadas escolhidas por esta estratégia
         self.has_decided = False
@@ -500,8 +499,8 @@ class ReactiveStrategy(Strategy):
         self.prediction_model.predictors[self.PREDICTOR_NAME] = Predictor(
             name=self.PREDICTOR_NAME,
             function=self.same_as_last_week,
-            fitness=[random.random()],
-            prediction=[random.randint(0, self.agent.space.bar_capacity)]
+            fitness=[self.agent.random.random()],
+            prediction=[self.agent.random.randint(0, self.agent.space.bar_capacity)]
         )
         self.predictors = [self.PREDICTOR_NAME]
 

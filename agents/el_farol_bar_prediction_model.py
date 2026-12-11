@@ -47,8 +47,8 @@ class PredictionModel:
             name: Predictor(
                 name=name,
                 function=function,
-                fitness=[random.random()],
-                prediction=[random.randint(0, self.agent.space.bar_capacity)]
+                fitness=[self.agent.random.random()],
+                prediction=[self.agent.random.randint(0, self.agent.space.bar_capacity)]
             )
             for name, function in predictor_functions.items()
         }
@@ -161,7 +161,7 @@ class PredictionModel:
         """ Strategy 5. the same as 2 weeks ago (2-period cycle detector) """
         recall = len(self.agent.memory)
         if recall < 2:
-            return random.randint(0, recall)
+            return self.agent.random.randint(0, recall)
         else:
             return self.agent.memory[-2]
 
@@ -169,7 +169,7 @@ class PredictionModel:
         """ Strategy 6. the same as 5 weeks ago (5-period cycle detector) """
         recall = len(self.agent.memory)
         if recall < 5:
-            return random.randint(0, recall)
+            return self.agent.random.randint(0, recall)
         else:
             return self.agent.memory[-5]
 

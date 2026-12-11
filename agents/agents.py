@@ -33,13 +33,29 @@ class Player(DiscreteEventAgent):
             (depois de iniciar a semente do run). O estado é reiniciado aqui,
             antes do primeiro step: assim um run sorteia os mesmos números
             qualquer que seja o run anterior, e dá o mesmo resultado em série
-            ou em paralelo (Simulation.execute_simulation(parallel_runs=N)). """
+            ou em paralelo (Simulation.execute_simulation(parallel_runs=N)).
+
+            Contrato da execução em threads (EventSchedule, execution
+            "threads"): no step o jogador só lê o estado compartilhado (o
+            espaço EFBGame) e só escreve no seu próprio estado. O espaço lê as
+            jogadas e avisa a frequência aos agentes no tick dos espaços, que
+            roda na thread principal depois de todos os agentes. """
         super().set_active_scenario(a_scenario)
         self.reset_state()
 
     def reset_state(self):
         """ Estado inicial do jogador: chamado na criação e no início de cada
             cenário e de cada run (veja set_active_scenario) """
+        # gerador aleatório próprio do agente: todas as escolhas aleatórias do
+        # jogador (e da sua estratégia e modelo de previsão) usam self.random,
+        # nunca o módulo random global. A semente vem do random global, que o
+        # EcoSimpy semeia no início de cada run; os agentes são reiniciados na
+        # thread principal, sempre na mesma ordem. Assim, com o EventSchedule
+        # em execution "threads", o resultado não depende da ordem em que as
+        # threads executam os agentes, e é o mesmo em série, em threads e em
+        # processos paralelos (parallel_runs).
+        self.random = random.Random(random.getrandbits(64))
+
         self.payoff = 0
         self.other_play = ""
 
@@ -47,7 +63,7 @@ class Player(DiscreteEventAgent):
         self.my_play = "NOT GOING"
 
         # memória das frequências passadas: valor inicial entre 0 e a capacidade do bar
-        self.memory = [random.randint(0, self.space.bar_capacity)]
+        self.memory = [self.random.randint(0, self.space.bar_capacity)]
 
         # estratégia nova => preditores com histórico de previsões e fitness zerado
         self.strategy = self.strategy_class(self, self.memory_recall)
@@ -109,9 +125,9 @@ class RandomPlayer(Player):
         """Random selection of the game"""
         self.selected_predictor = "random"
         self.predictor_fitness = 0
-        self.predictor_prediction = random.randint(0, self.bar_capacity)
+        self.predictor_prediction = self.random.randint(0, self.bar_capacity)
         
-        if random.random() > .5:
+        if self.random.random() > .5:
             self.my_play = "GOING"
         else:
             self.my_play = "NOT GOING"
